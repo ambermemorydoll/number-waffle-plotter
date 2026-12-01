@@ -13,6 +13,7 @@ body {
 .app {
   width: min(100%, 720px);
   margin: 0 auto;
+  padding-top: 20px;
   display: flex;
   flex-direction: column;
   gap: clamp(50px, 12vh, 100px);
@@ -34,7 +35,7 @@ body {
 
 .tile-grid {
   display: grid;
-  grid-template-columns: repeat(7, 50px);
+  grid-template-columns: repeat(7, 48px);
   gap: 5px;
 }
 
@@ -64,10 +65,15 @@ body {
 
 .tile-grid button.confidence2 {
   background-color: #eff1f3;
-  color: #8200ff;
+  color: #119DA4;
 }
 
 .tile-grid button.confidence3 {
+  background-color: #eff1f3;
+  color: #8200ff;
+}
+
+.tile-grid button.confidence4 {
   background-color: #abd29e;
   color: #ffffff;
 }
@@ -94,7 +100,7 @@ body {
 
 .arrow-grid {
   display: grid;
-  grid-template-columns: repeat(3, 50px);
+  grid-template-columns: repeat(3, 48px);
   gap: 5px;
 }
 
@@ -118,7 +124,7 @@ body {
 
 .selectable-number-grid {
   display: grid;
-  grid-template-columns: repeat(4, 50px);
+  grid-template-columns: repeat(4, 48px);
   gap: 5px;
 }
 
@@ -136,7 +142,7 @@ body {
 
 .confidence-row {
   display: grid;
-  grid-template-columns: repeat(3, 50px);
+  grid-template-columns: repeat(4, 48px);
   gap: 5px;
 }
 
@@ -159,10 +165,15 @@ body {
 
 .confidence-row button.confidence2 {
   background-color: #eff1f3;
-  color: #8200ff;
+  color: #119DA4;
 }
 
 .confidence-row button.confidence3 {
+  background-color: #eff1f3;
+  color: #8200ff;
+}
+
+.confidence-row button.confidence4 {
   background-color: #abd29e;
   color: #ffffff;
 }

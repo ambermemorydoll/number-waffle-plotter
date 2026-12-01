@@ -55,10 +55,10 @@ function App() {
   const [grid, setGrid] = useState<numberTile[][]>(createGrid());
   const [selectedTileX, setSelectedTileX] = useState(0);
   const [selectedTileY, setSelectedTileY] = useState(0);
-  const [lastUsedConfidence, setLastUsedConfidence] = useState(3);
+  const [lastUsedConfidence, setLastUsedConfidence] = useState(4);
   const arrowGrid = createArrowGrid();
   const numberList = [0, 1, 2, 3, 4, 5, 6, 7];
-  const confidenceList = [1, 2, 3];
+  const confidenceList = [1, 2, 3, 4];
 
   function updateTile(
     newValue: number | null,

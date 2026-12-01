@@ -15,71 +15,20 @@ type directionButton = {
 };
 
 function createGrid(): numberTile[][] {
-  return [
-    [
-      { value: null, confidence: 0, isSum: false },
-      { value: 1, confidence: 1, isSum: false },
-      { value: 2, confidence: 2, isSum: false },
-      { value: 3, confidence: 3, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-    ],
-    [
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: true },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: true },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: true },
-      { value: null, confidence: 0, isSum: false },
-    ],
-    [
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-    ],
-    [
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: true },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: true },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: true },
-      { value: null, confidence: 0, isSum: false },
-    ],
-    [
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-    ],
-    [
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: true },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: true },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: true },
-      { value: null, confidence: 0, isSum: false },
-    ],
-    [
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-      { value: null, confidence: 0, isSum: false },
-    ],
-  ];
+  let startingGrid: numberTile[][] = [];
+
+  for (let x = 0; x < 7; ++x) {
+    startingGrid.push([]);
+    for (let y = 0; y < 7; ++y) {
+      startingGrid[x].push({
+        value: null,
+        confidence: 0,
+        isSum: x % 2 == 1 && y % 2 == 1 ? true : false,
+      });
+    }
+  }
+
+  return startingGrid;
 }
 
 function createArrowGrid(): directionButton[][] {
@@ -108,6 +57,8 @@ function App() {
   const [selectedTileY, setSelectedTileY] = useState(0);
   const [lastUsedConfidence, setLastUsedConfidence] = useState(3);
   const arrowGrid = createArrowGrid();
+  const numberList = [0, 1, 2, 3, 4, 5, 6, 7];
+  const confidenceList = [1, 2, 3];
 
   function updateTile(
     newValue: number | null,
@@ -115,18 +66,34 @@ function App() {
     x: number,
     y: number,
   ) {
-    let newGrid = grid;
-    newGrid[x][y] = {
-      value:
-        newValue === null ? grid[x][y].value : newValue === 0 ? null : newValue,
-      confidence:
-        newConfidence === null
-          ? newValue === 0
-            ? 0
-            : grid[x][y].confidence
-          : newConfidence,
-      isSum: grid[x][y].isSum,
-    };
+    if (newConfidence !== null) {
+      setLastUsedConfidence(newConfidence);
+    }
+
+    const newGrid = grid.map((row, rowIndex) =>
+      rowIndex === x
+        ? row.map((tile, colIndex) =>
+            colIndex === y
+              ? {
+                  value:
+                    newValue === null
+                      ? tile.value
+                      : newValue === 0
+                        ? null
+                        : newValue,
+                  confidence:
+                    newValue === 0
+                      ? 0
+                      : newConfidence === null
+                        ? tile.confidence
+                        : newConfidence,
+                  isSum: tile.isSum,
+                }
+              : tile,
+          )
+        : row,
+    );
+
     setGrid(newGrid);
   }
 
@@ -140,6 +107,17 @@ function App() {
     if (newY >= 0 && newY <= 6) {
       setSelectedTileY(newY);
     }
+  }
+
+  function canSelectNumber(): boolean {
+    return !grid[selectedTileX][selectedTileY].isSum;
+  }
+
+  function canSelectConfidence(): boolean {
+    return (
+      !grid[selectedTileX][selectedTileY].isSum &&
+      grid[selectedTileX][selectedTileY].value !== null
+    );
   }
 
   return (
@@ -193,7 +171,45 @@ function App() {
           </div>
         </div>
 
-        <div className="confidence-controls"></div>
+        <div className="controls-right">
+          <div
+            className={`number-controls ${canSelectNumber() ? "" : "greyed"}`}
+          >
+            <div className="selectable-number-grid">
+              {numberList.map((number) => (
+                <button
+                  key={number}
+                  onClick={() =>
+                    updateTile(
+                      number,
+                      canSelectConfidence() ? null : lastUsedConfidence,
+                      selectedTileX,
+                      selectedTileY,
+                    )
+                  }
+                >
+                  {number === 0 ? "X" : number}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div
+            className={`confidence-controls ${canSelectConfidence() ? "" : "greyed"}`}
+          >
+            <div className="confidence-row">
+              {confidenceList.map((confidence) => (
+                <button
+                  className={`confidence${confidence}`}
+                  onClick={() => {
+                    updateTile(null, confidence, selectedTileX, selectedTileY);
+                  }}
+                >
+                  ●
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
     </main>
   );

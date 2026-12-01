@@ -1,4 +1,3 @@
-
 * {
   box-sizing: border-box;
 }
@@ -6,16 +5,23 @@
 body {
   margin: 0;
   background: #ffffff;
-  font-family: Arial, sans-serif;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
 }
 
 .app {
   width: min(100%, 720px);
   margin: 0 auto;
-  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: clamp(50px, 12vh, 100px);
+}
+
+.greyed {
+  opacity: 0.5;
+  filter: grayscale(20%);
+  pointer-events: none;
 }
 
 .grid-container {
@@ -36,10 +42,11 @@ body {
   background-color: #007BFF;
   color: white;
   border: 5px solid transparent;
-  font-size: 32px;
+  font-size: 28px;
   font-weight: bold;
   aspect-ratio: 1;
   cursor: pointer;
+  overflow: hidden;
 }
 
 .tile-grid button.selected {
@@ -70,6 +77,21 @@ body {
   background-color: #8e9090;
 }
 
+.controls {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  gap: 5px;
+}
+
+.controls-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 5px;
+}
+
 .arrow-grid {
   display: grid;
   grid-template-columns: repeat(3, 50px);
@@ -77,16 +99,70 @@ body {
 }
 
 .arrow-grid button {
-  background-color: #007BFF;
-  color: white;
+  background-color: #eff1f3;
+  color: black;
+  border: none;
   font-size: 28px;
   font-weight: bold;
   aspect-ratio: 1;
   cursor: pointer;
   text-align: center;
+  overflow: hidden;
 }
 
 .arrow-grid button.blank {
   background-color: #8e9090;
   color: white;
+  pointer-events: none;
+}
+
+.selectable-number-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 50px);
+  gap: 5px;
+}
+
+.selectable-number-grid button {
+  background-color: #eff1f3;
+  color: black;
+  border: none;
+  font-size: 28px;
+  font-weight: bold;
+  aspect-ratio: 1;
+  cursor: pointer;
+  text-align: center;
+  overflow: hidden;
+}
+
+.confidence-row {
+  display: grid;
+  grid-template-columns: repeat(3, 50px);
+  gap: 5px;
+}
+
+.confidence-row button {
+  background-color: #eff1f3;
+  color: black;
+  border: none;
+  font-size: 28px;
+  font-weight: bold;
+  aspect-ratio: 1;
+  cursor: pointer;
+  text-align: center;
+  overflow: hidden;
+}
+
+.confidence-row button.confidence1 {
+  background-color: #eff1f3;
+  color: #ff0000;
+}
+
+.confidence-row button.confidence2 {
+  background-color: #eff1f3;
+  color: #8200ff;
+}
+
+.confidence-row button.confidence3 {
+  background-color: #abd29e;
+  color: #ffffff;
 }

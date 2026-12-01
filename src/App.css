@@ -66,5 +66,27 @@ body {
 }
 
 .tile-grid button.sum {
+  border-radius: 50%;
   background-color: #8e9090;
+}
+
+.arrow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 50px);
+  gap: 5px;
+}
+
+.arrow-grid button {
+  background-color: #007BFF;
+  color: white;
+  font-size: 28px;
+  font-weight: bold;
+  aspect-ratio: 1;
+  cursor: pointer;
+  text-align: center;
+}
+
+.arrow-grid button.blank {
+  background-color: #8e9090;
+  color: white;
 }

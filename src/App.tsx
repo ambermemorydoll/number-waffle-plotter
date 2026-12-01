@@ -7,6 +7,13 @@ type numberTile = {
   isSum: boolean;
 };
 
+type directionButton = {
+  directionX: number;
+  directionY: number;
+  label: string | null;
+  isBlank: boolean;
+};
+
 function createGrid(): numberTile[][] {
   return [
     [
@@ -75,11 +82,32 @@ function createGrid(): numberTile[][] {
   ];
 }
 
+function createArrowGrid(): directionButton[][] {
+  return [
+    [
+      { directionX: 0, directionY: 0, label: null, isBlank: true },
+      { directionX: -1, directionY: 0, label: "↑", isBlank: false },
+      { directionX: 0, directionY: 0, label: null, isBlank: true },
+    ],
+    [
+      { directionX: 0, directionY: -1, label: "←", isBlank: false },
+      { directionX: 0, directionY: 0, label: null, isBlank: true },
+      { directionX: 0, directionY: 1, label: "→", isBlank: false },
+    ],
+    [
+      { directionX: 0, directionY: 0, label: null, isBlank: true },
+      { directionX: 1, directionY: 0, label: "↓", isBlank: false },
+      { directionX: 0, directionY: 0, label: null, isBlank: true },
+    ],
+  ];
+}
+
 function App() {
   const [grid, setGrid] = useState<numberTile[][]>(createGrid());
   const [selectedTileX, setSelectedTileX] = useState(0);
   const [selectedTileY, setSelectedTileY] = useState(0);
   const [lastUsedConfidence, setLastUsedConfidence] = useState(3);
+  const arrowGrid = createArrowGrid();
 
   function updateTile(
     newValue: number | null,
@@ -106,10 +134,10 @@ function App() {
     const newX = selectedTileX + amountX;
     const newY = selectedTileY + amountY;
 
-    if (newX >= 0 && newX <= 7) {
+    if (newX >= 0 && newX <= 6) {
       setSelectedTileX(newX);
     }
-    if (newY >= 0 && newY <= 7) {
+    if (newY >= 0 && newY <= 6) {
       setSelectedTileY(newY);
     }
   }
@@ -122,8 +150,12 @@ function App() {
             row.map((tile, colIndex) =>
               tile.isSum ? (
                 <button
-                  className="sum"
+                  className={`sum ${selectedTileX === rowIndex && selectedTileY === colIndex ? "selected" : ""}`}
                   key={`${rowIndex}-${colIndex}`}
+                  onClick={() => {
+                    setSelectedTileX(rowIndex);
+                    setSelectedTileY(colIndex);
+                  }}
                 ></button>
               ) : (
                 <button
@@ -143,7 +175,23 @@ function App() {
       </section>
 
       <section className="controls">
-        <div className="arrow-navigation"></div>
+        <div className="arrow-navigation">
+          <div className="arrow-grid">
+            {arrowGrid.map((row, rowIndex) =>
+              row.map((arrow, colIndex) => (
+                <button
+                  className={`${arrow.isBlank ? "blank" : ""}`}
+                  key={`${rowIndex}-${colIndex}`}
+                  onClick={() =>
+                    arrowNavigation(arrow.directionX, arrow.directionY)
+                  }
+                >
+                  {arrow.label}
+                </button>
+              )),
+            )}
+          </div>
+        </div>
 
         <div className="confidence-controls"></div>
       </section>

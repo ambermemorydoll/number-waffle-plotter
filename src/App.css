@@ -1,0 +1,70 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(50px, 12vh, 100px);
+}
+
+.grid-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 50px);
+  gap: 5px;
+}
+
+.tile-grid button {
+  background-color: #007BFF;
+  color: white;
+  border: 5px solid transparent;
+  font-size: 32px;
+  font-weight: bold;
+  aspect-ratio: 1;
+  cursor: pointer;
+}
+
+.tile-grid button.selected {
+  border: 5px solid #4c44ff;
+}
+
+.tile-grid button.confidence0 {
+  background-color: #eff1f3;
+}
+
+.tile-grid button.confidence1 {
+  background-color: #eff1f3;
+  color: #ff0000;
+}
+
+.tile-grid button.confidence2 {
+  background-color: #eff1f3;
+  color: #8200ff;
+}
+
+.tile-grid button.confidence3 {
+  background-color: #abd29e;
+  color: #ffffff;
+}
+
+.tile-grid button.sum {
+  background-color: #8e9090;
+}

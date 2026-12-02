@@ -145,7 +145,8 @@ body {
 }
 
 .tile-grid.example {
-  display: inline;
+  display: flex;
+  align-items: center;
 }
 
 .tile-grid button {

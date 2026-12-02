@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import "./App.css";
 
 type numberTile = {
@@ -23,7 +23,7 @@ function createGrid(): numberTile[][] {
       startingGrid[x].push({
         value: null,
         confidence: 0,
-        isSum: x % 2 == 1 && y % 2 == 1 ? true : false,
+        isSum: x % 2 === 1 && y % 2 === 1 ? true : false,
       });
     }
   }
@@ -72,6 +72,8 @@ function App() {
     x: number,
     y: number,
   ) {
+    console.log(`${newValue} ${newConfidence} ${x} ${y}`);
+
     if (newConfidence !== null) {
       setLastUsedConfidence(newConfidence);
     }
@@ -157,6 +159,96 @@ function App() {
       grid[selectedTileX][selectedTileY].value !== null
     );
   }
+
+  const handleKeyPress = useCallback(
+    (event) => {
+      if (!showClear && !showHelp) {
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+          arrowNavigation(-1, 0);
+        }
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          arrowNavigation(0, -1);
+        }
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          arrowNavigation(1, 0);
+        }
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          arrowNavigation(0, 1);
+        }
+
+        if (canSelectNumber()) {
+          if (event.key === "Backspace" || event.key === "Delete") {
+            updateTile(
+              0,
+              canSelectConfidence() ? null : lastUsedConfidence,
+              selectedTileX,
+              selectedTileY,
+            );
+          }
+
+          const validNumberRegexp = new RegExp("^[0-7]$");
+          if (validNumberRegexp.test(event.key)) {
+            updateTile(
+              Number(event.key),
+              canSelectConfidence() ? null : lastUsedConfidence,
+              selectedTileX,
+              selectedTileY,
+            );
+          }
+        }
+
+        if (canSelectConfidence()) {
+          if (event.key.toLowerCase() === "q") {
+            updateTile(null, 1, selectedTileX, selectedTileY);
+          }
+          if (event.key.toLowerCase() === "w") {
+            updateTile(null, 2, selectedTileX, selectedTileY);
+          }
+          if (event.key.toLowerCase() === "e") {
+            updateTile(null, 3, selectedTileX, selectedTileY);
+          }
+          if (event.key.toLowerCase() === "r") {
+            updateTile(null, 4, selectedTileX, selectedTileY);
+          }
+        }
+      }
+
+      if (event.key.toLowerCase() === "o") {
+        setShowHelp(false);
+        setShowClear(true);
+      }
+      if (event.key.toLowerCase() === "p") {
+        setShowClear(false);
+        setShowHelp(true);
+      }
+
+      if (event.key === "Escape") {
+        setShowClear(false);
+        setShowHelp(false);
+      }
+    },
+    [
+      canSelectConfidence,
+      canSelectNumber,
+      arrowNavigation,
+      updateTile,
+      showClear,
+      setShowClear,
+      showHelp,
+      setShowHelp,
+    ],
+  );
+
+  useEffect(() => {
+    window.addEventListener("keydown", handleKeyPress);
+    return () => {
+      window.removeEventListener("keydown", handleKeyPress);
+    };
+  }, [handleKeyPress]);
 
   return (
     <main className="app">
@@ -282,61 +374,60 @@ function App() {
 
             <div className="popup-modal-content centered">
               <br />
-              <p>
-                <div className="popup-legend-row">
-                  <div className="tile-grid example">
-                    <button className="confidence1 example">1</button>
-                  </div>
-                  <input
-                    className="clear-checkbox"
-                    type="checkbox"
-                    checked={clearConf1}
-                    onChange={(e) => setClearConf1(e.target.checked)}
-                  />
+
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence1 example">1</button>
                 </div>
-              </p>
+                <input
+                  className="clear-checkbox"
+                  type="checkbox"
+                  checked={clearConf1}
+                  onChange={(e) => setClearConf1(e.target.checked)}
+                />
+              </div>
+
               <br />
-              <p>
-                <div className="popup-legend-row">
-                  <div className="tile-grid example">
-                    <button className="confidence2 example">1</button>
-                  </div>
-                  <input
-                    className="clear-checkbox"
-                    type="checkbox"
-                    checked={clearConf2}
-                    onChange={(e) => setClearConf2(e.target.checked)}
-                  />
+
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence2 example">1</button>
                 </div>
-              </p>
+                <input
+                  className="clear-checkbox"
+                  type="checkbox"
+                  checked={clearConf2}
+                  onChange={(e) => setClearConf2(e.target.checked)}
+                />
+              </div>
+
               <br />
-              <p>
-                <div className="popup-legend-row">
-                  <div className="tile-grid example">
-                    <button className="confidence3 example">1</button>
-                  </div>
-                  <input
-                    className="clear-checkbox"
-                    type="checkbox"
-                    checked={clearConf3}
-                    onChange={(e) => setClearConf3(e.target.checked)}
-                  />
+
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence3 example">1</button>
                 </div>
-              </p>
+                <input
+                  className="clear-checkbox"
+                  type="checkbox"
+                  checked={clearConf3}
+                  onChange={(e) => setClearConf3(e.target.checked)}
+                />
+              </div>
+
               <br />
-              <p>
-                <div className="popup-legend-row">
-                  <div className="tile-grid example">
-                    <button className="confidence4 example">1</button>
-                  </div>
-                  <input
-                    className="clear-checkbox"
-                    type="checkbox"
-                    checked={clearConf4}
-                    onChange={(e) => setClearConf4(e.target.checked)}
-                  />
+
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence4 example">1</button>
                 </div>
-              </p>
+                <input
+                  className="clear-checkbox"
+                  type="checkbox"
+                  checked={clearConf4}
+                  onChange={(e) => setClearConf4(e.target.checked)}
+                />
+              </div>
             </div>
 
             <br />
@@ -401,66 +492,112 @@ function App() {
               <br />
 
               <h2>Recommended tile usage:</h2>
-              <p>
-                <div className="popup-legend-row">
-                  <div className="tile-grid example">
-                    <button className="confidence0 example"></button>
-                  </div>
-                  Empty tile (press the X button to revert to this)
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence0 example"></button>
                 </div>
-              </p>
+                Empty tile (press the X button to revert to this)
+              </div>
               <br />
-              <p>
-                <div className="popup-legend-row">
-                  <div className="tile-grid example">
-                    <button className="confidence1 example">1</button>
-                  </div>
-                  Potential number (low confidence)
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence1 example">1</button>
                 </div>
-              </p>
+                Potential number (low confidence)
+              </div>
               <br />
-              <p>
-                <div className="popup-legend-row">
-                  <div className="tile-grid example">
-                    <button className="confidence2 example">1</button>
-                  </div>
-                  Potential number (medium confidence)
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence2 example">1</button>
                 </div>
-              </p>
+                Potential number (medium confidence)
+              </div>
               <br />
-              <p>
-                <div className="popup-legend-row">
-                  <div className="tile-grid example">
-                    <button className="confidence3 example">1</button>
-                  </div>
-                  Potential number (high confidence)
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence3 example">1</button>
                 </div>
-              </p>
+                Potential number (high confidence)
+              </div>
               <br />
-              <p>
-                <div className="popup-legend-row">
-                  <div className="tile-grid example">
-                    <button className="confidence4 example">1</button>
-                  </div>
-                  Number already confirmed in-game
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence4 example">1</button>
                 </div>
-              </p>
+                Number already confirmed in-game
+              </div>
               <br />
-              <p>
-                <div className="popup-legend-row">
-                  <div className="tile-grid example">
-                    <button className="sum example"></button>
-                  </div>
-                  Space reserved for a sum in-game
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="sum example"></button>
                 </div>
-              </p>
+                Space reserved for a sum in-game
+              </div>
+
+              <br />
+
+              <h2>Optional keyboard controls:</h2>
+
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence2 example">↑</button>
+                  <button className="confidence2 example">←</button>
+                  <button className="confidence2 example">↓</button>
+                  <button className="confidence2 example">→</button>
+                </div>
+                Move cursor
+              </div>
+              <br />
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence2 example">1</button>
+                  <strong>{" - "}</strong>
+                  <button className="confidence2 example">7</button>
+                </div>
+                Enter number
+              </div>
+              <br />
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence2 example">0</button>
+                  <strong>{"/"}</strong>
+                  <button className="confidence2 example">⌫</button>
+                  <strong>{"/"}</strong>
+                  <button className="confidence2 example">␡</button>
+                </div>
+                Clear number
+              </div>
+              <br />
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence2 example">Q</button>
+                  <button className="confidence2 example">W</button>
+                  <button className="confidence2 example">E</button>
+                  <button className="confidence2 example">R</button>
+                </div>
+                Select confidence
+              </div>
+              <br />
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence2 example">O</button>
+                </div>
+                Open clear menu
+              </div>
+              <br />
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence2 example">P</button>
+                </div>
+                Open pause menu
+              </div>
 
               <br />
 
               <p>
                 <strong>Tip</strong>: after planning the grid, prioritise swaps
-                that place two numbers in their correct locations simultaneously
-                to achieve a higher number of swaps remaining at the end.
+                that place two numbers in their correct positions simultaneously
+                to achieve a higher number of remaining swaps at the end.
               </p>
 
               <br />

@@ -56,7 +56,12 @@ function App() {
   const [selectedTileX, setSelectedTileX] = useState(0);
   const [selectedTileY, setSelectedTileY] = useState(0);
   const [lastUsedConfidence, setLastUsedConfidence] = useState(4);
+  const [showClear, setShowClear] = useState(false);
   const [showHelp, setShowHelp] = useState(true);
+  const [clearConf1, setClearConf1] = useState(true);
+  const [clearConf2, setClearConf2] = useState(true);
+  const [clearConf3, setClearConf3] = useState(true);
+  const [clearConf4, setClearConf4] = useState(true);
   const arrowGrid = createArrowGrid();
   const numberList = [0, 1, 2, 3, 4, 5, 6, 7];
   const confidenceList = [1, 2, 3, 4];
@@ -76,6 +81,7 @@ function App() {
         ? row.map((tile, colIndex) =>
             colIndex === y
               ? {
+                  ...tile,
                   value:
                     newValue === null
                       ? tile.value
@@ -88,7 +94,6 @@ function App() {
                       : newConfidence === null
                         ? tile.confidence
                         : newConfidence,
-                  isSum: tile.isSum,
                 }
               : tile,
           )
@@ -96,6 +101,38 @@ function App() {
     );
 
     setGrid(newGrid);
+  }
+
+  function clearTiles() {
+    let confidenceLevels: number[] = [];
+
+    if (clearConf1) {
+      confidenceLevels.push(1);
+    }
+    if (clearConf2) {
+      confidenceLevels.push(2);
+    }
+    if (clearConf3) {
+      confidenceLevels.push(3);
+    }
+    if (clearConf4) {
+      confidenceLevels.push(4);
+    }
+
+    const newGrid = grid.map((row, rowIndex) =>
+      row.map((tile, colIndex) =>
+        confidenceLevels.includes(tile.confidence)
+          ? {
+              ...tile,
+              value: null,
+              confidence: 0,
+            }
+          : tile,
+      ),
+    );
+
+    setGrid(newGrid);
+    setShowClear(false);
   }
 
   function arrowNavigation(amountX: number, amountY: number) {
@@ -124,21 +161,26 @@ function App() {
   return (
     <main className="app">
       <div className="topnav">
-        <button
-          onClick={() => window.open("https://wafflegame.net/numberwaffle")}
-        >
-          Game
-        </button>
-        <button
-          onClick={() =>
-            window.open(
-              "https://github.com/ambermemorydoll/number-waffle-plotter",
-            )
-          }
-        >
-          GitHub
-        </button>
-        <button onClick={() => setShowHelp(true)}>Help</button>
+        <div className="topnav-group">
+          <button onClick={() => setShowClear(true)}>Clear</button>
+        </div>
+        <div className="topnav-group">
+          <button
+            onClick={() => window.open("https://wafflegame.net/numberwaffle")}
+          >
+            Game
+          </button>
+          <button
+            onClick={() =>
+              window.open(
+                "https://github.com/ambermemorydoll/number-waffle-plotter",
+              )
+            }
+          >
+            GitHub
+          </button>
+          <button onClick={() => setShowHelp(true)}>Help</button>
+        </div>
       </div>
       <section className="grid-container">
         <div className="tile-grid">
@@ -229,6 +271,89 @@ function App() {
           </div>
         </div>
       </section>
+      {showClear && (
+        <div className="popup-overlay">
+          <div className="popup-modal">
+            <p>
+              <strong>Clear tiles?</strong>
+            </p>
+
+            <br />
+
+            <div className="popup-modal-content centered">
+              <br />
+              <p>
+                <div className="popup-legend-row">
+                  <div className="tile-grid example">
+                    <button className="confidence1 example">1</button>
+                  </div>
+                  <input
+                    className="clear-checkbox"
+                    type="checkbox"
+                    checked={clearConf1}
+                    onChange={(e) => setClearConf1(e.target.checked)}
+                  />
+                </div>
+              </p>
+              <br />
+              <p>
+                <div className="popup-legend-row">
+                  <div className="tile-grid example">
+                    <button className="confidence2 example">1</button>
+                  </div>
+                  <input
+                    className="clear-checkbox"
+                    type="checkbox"
+                    checked={clearConf2}
+                    onChange={(e) => setClearConf2(e.target.checked)}
+                  />
+                </div>
+              </p>
+              <br />
+              <p>
+                <div className="popup-legend-row">
+                  <div className="tile-grid example">
+                    <button className="confidence3 example">1</button>
+                  </div>
+                  <input
+                    className="clear-checkbox"
+                    type="checkbox"
+                    checked={clearConf3}
+                    onChange={(e) => setClearConf3(e.target.checked)}
+                  />
+                </div>
+              </p>
+              <br />
+              <p>
+                <div className="popup-legend-row">
+                  <div className="tile-grid example">
+                    <button className="confidence4 example">1</button>
+                  </div>
+                  <input
+                    className="clear-checkbox"
+                    type="checkbox"
+                    checked={clearConf4}
+                    onChange={(e) => setClearConf4(e.target.checked)}
+                  />
+                </div>
+              </p>
+            </div>
+
+            <br />
+            <div>
+              <button type="button" onClick={() => clearTiles()}>
+                <strong>Confirm</strong>
+              </button>
+            </div>
+            <br />
+            <div>
+              <button type="button" onClick={() => setShowClear(false)}>
+                <strong>Cancel</strong>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {showHelp && (
         <div className="popup-overlay">
           <div className="popup-modal">

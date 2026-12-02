@@ -20,6 +20,13 @@ body {
 .topnav {
   display: flex;
   overflow: hidden;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.topnav-group {
+  display: flex;
+  overflow: hidden;
   justify-content: flex-end;
   padding: 8px;
   gap: 8px;
@@ -83,6 +90,13 @@ body {
   padding: 1.5rem 1rem;
 }
 
+.popup-modal-content.centered {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
 .popup-modal h2 {
   color: var(--text-h);
 }
@@ -104,6 +118,10 @@ body {
   align-items: center;
   justify-content: flex-start;
   gap: 20px;
+}
+
+.clear-checkbox {
+  transform: scale(2);
 }
 
 .greyed {

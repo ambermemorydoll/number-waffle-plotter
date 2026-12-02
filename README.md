@@ -6,7 +6,7 @@ Plotter for Number Waffle is a React Vite-based web companion application for th
 
 ## Showcase
 
-![Light mode screenshot](https://raw.githubusercontent.com/ambermemorydoll/number-waffle-plotter/refs/heads/main/repo-img/light-mode-screenshot.jpeg) ![Dark mode screenshot](https://raw.githubusercontent.com/ambermemorydoll/number-waffle-plotter/refs/heads/main/repo-img/dark-mode-screenshot.jpeg)
+![Light mode screenshot](https://raw.githubusercontent.com/ambermemorydoll/number-waffle-plotter/refs/heads/main/repo-img/light-mode-screenshot.png) ![Dark mode screenshot](https://raw.githubusercontent.com/ambermemorydoll/number-waffle-plotter/refs/heads/main/repo-img/dark-mode-screenshot.png)
 
 ## Usage
 

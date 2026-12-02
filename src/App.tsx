@@ -56,6 +56,7 @@ function App() {
   const [selectedTileX, setSelectedTileX] = useState(0);
   const [selectedTileY, setSelectedTileY] = useState(0);
   const [lastUsedConfidence, setLastUsedConfidence] = useState(4);
+  const [showHelp, setShowHelp] = useState(true);
   const arrowGrid = createArrowGrid();
   const numberList = [0, 1, 2, 3, 4, 5, 6, 7];
   const confidenceList = [1, 2, 3, 4];
@@ -122,6 +123,23 @@ function App() {
 
   return (
     <main className="app">
+      <div className="topnav">
+        <button
+          onClick={() => window.open("https://wafflegame.net/numberwaffle")}
+        >
+          Game
+        </button>
+        <button
+          onClick={() =>
+            window.open(
+              "https://github.com/ambermemorydoll/number-waffle-plotter",
+            )
+          }
+        >
+          GitHub
+        </button>
+        <button onClick={() => setShowHelp(true)}>Help</button>
+      </div>
       <section className="grid-container">
         <div className="tile-grid">
           {grid.map((row, rowIndex) =>
@@ -211,6 +229,134 @@ function App() {
           </div>
         </div>
       </section>
+      {showHelp && (
+        <div className="popup-overlay">
+          <div className="popup-modal">
+            <p>
+              <strong>Plotter for Number Waffle</strong>
+            </p>
+
+            <br />
+
+            <div className="popup-modal-content">
+              <p>
+                This app is intended for use in conjunction with the{" "}
+                <strong>
+                  <a
+                    href="https://wafflegame.net/numberwaffle"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Number Waffle
+                  </a>
+                </strong>{" "}
+                game. Open this page in another tab, or on another device, and
+                use it to plan number placement before spending swaps in the
+                game.
+              </p>
+
+              <br />
+
+              <p>
+                Each tile not occupied by a <strong>sum</strong> can hold a
+                potential number and confidence level.
+              </p>
+              <br />
+              <p>
+                Click a tile in the grid or use the arrow navigation to select a
+                position, then enter a number from 1-7 using the controls in the
+                lower right corner.
+              </p>
+              <br />
+              <p>
+                A confidence rating can be selected using the coloured buttons
+                only when a number has been inserted.
+              </p>
+
+              <br />
+
+              <h2>Recommended tile usage:</h2>
+              <p>
+                <div className="popup-legend-row">
+                  <div className="tile-grid example">
+                    <button className="confidence0 example"></button>
+                  </div>
+                  Empty tile (press the X button to revert to this)
+                </div>
+              </p>
+              <br />
+              <p>
+                <div className="popup-legend-row">
+                  <div className="tile-grid example">
+                    <button className="confidence1 example">1</button>
+                  </div>
+                  Potential number (low confidence)
+                </div>
+              </p>
+              <br />
+              <p>
+                <div className="popup-legend-row">
+                  <div className="tile-grid example">
+                    <button className="confidence2 example">1</button>
+                  </div>
+                  Potential number (medium confidence)
+                </div>
+              </p>
+              <br />
+              <p>
+                <div className="popup-legend-row">
+                  <div className="tile-grid example">
+                    <button className="confidence3 example">1</button>
+                  </div>
+                  Potential number (high confidence)
+                </div>
+              </p>
+              <br />
+              <p>
+                <div className="popup-legend-row">
+                  <div className="tile-grid example">
+                    <button className="confidence4 example">1</button>
+                  </div>
+                  Number already confirmed in-game
+                </div>
+              </p>
+              <br />
+              <p>
+                <div className="popup-legend-row">
+                  <div className="tile-grid example">
+                    <button className="sum example"></button>
+                  </div>
+                  Space reserved for a sum in-game
+                </div>
+              </p>
+
+              <br />
+
+              <p>
+                <strong>Tip</strong>: after planning the grid, prioritise swaps
+                that place two numbers in their correct locations simultaneously
+                to achieve a higher number of swaps remaining at the end.
+              </p>
+
+              <br />
+
+              <p>
+                <strong>
+                  This project is not affiliated with Waffle or its developer(s)
+                  in any capacity.
+                </strong>
+              </p>
+            </div>
+
+            <br />
+            <div>
+              <button type="button" onClick={() => setShowHelp(false)}>
+                <strong>Continue</strong>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

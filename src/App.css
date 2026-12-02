@@ -4,7 +4,6 @@
 
 body {
   margin: 0;
-  background: #ffffff;
   -webkit-user-select: none;
   -ms-user-select: none;
   user-select: none;
@@ -13,10 +12,98 @@ body {
 .app {
   width: min(100%, 720px);
   margin: 0 auto;
-  padding-top: 20px;
   display: flex;
   flex-direction: column;
-  gap: clamp(50px, 12vh, 100px);
+  gap: clamp(20px, 12vh, 50px);
+}
+
+.topnav {
+  display: flex;
+  overflow: hidden;
+  justify-content: flex-end;
+  padding: 8px;
+  gap: 8px;
+}
+
+.topnav button {
+  background-color: var(--code-bg);
+  color: var(--text);
+  border: 5px solid transparent;
+  border-radius: 10px;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.popup-modal button {
+  background-color: var(--code-bg);
+  color: var(--text);
+  border: 5px solid transparent;
+  border-radius: 10px;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.popup-modal {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  padding: 2rem 0.5rem;
+  border-radius: 8px;
+  max-width: 700px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.tabbed-modal {
+  min-height: 80vh;
+}
+
+.popup-modal-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem 1rem;
+}
+
+.popup-modal h2 {
+  color: var(--text-h);
+}
+
+.popup-modal button {
+  background-color: var(--code-bg);
+  color: var(--text);
+  border: 5px solid transparent;
+  border-radius: 10px;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.popup-legend-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
 }
 
 .greyed {
@@ -39,10 +126,14 @@ body {
   gap: 5px;
 }
 
+.tile-grid.example {
+  display: inline;
+}
+
 .tile-grid button {
-  background-color: #007BFF;
-  color: white;
+  color: var(--text);
   border: 5px solid transparent;
+  border-radius: 10px;
   font-size: 28px;
   font-weight: bold;
   aspect-ratio: 1;
@@ -50,37 +141,42 @@ body {
   overflow: hidden;
 }
 
+.tile-grid button.example {
+  min-width: 50px;
+  pointer-events: none;
+}
+
 .tile-grid button.selected {
   border: 5px solid #4c44ff;
 }
 
 .tile-grid button.confidence0 {
-  background-color: #eff1f3;
+  background-color: var(--code-bg);
 }
 
 .tile-grid button.confidence1 {
-  background-color: #eff1f3;
-  color: #ff0000;
+  background-color: var(--code-bg);
+  color: var(--confidence-1-content);
 }
 
 .tile-grid button.confidence2 {
-  background-color: #eff1f3;
-  color: #119DA4;
+  background-color: var(--code-bg);
+  color: var(--confidence-2-content);
 }
 
 .tile-grid button.confidence3 {
-  background-color: #eff1f3;
-  color: #8200ff;
+  background-color: var(--code-bg);
+  color: var(--confidence-3-content);
 }
 
 .tile-grid button.confidence4 {
-  background-color: #abd29e;
-  color: #ffffff;
+  background-color: var(--confidence-4-bg);
+  color: var(--confidence-4-content);
 }
 
 .tile-grid button.sum {
   border-radius: 50%;
-  background-color: #8e9090;
+  background-color: var(--accent);
 }
 
 .controls {
@@ -105,9 +201,10 @@ body {
 }
 
 .arrow-grid button {
-  background-color: #eff1f3;
-  color: black;
+  background-color: var(--code-bg);
+  color: var(--text);
   border: none;
+  border-radius: 10px;
   font-size: 28px;
   font-weight: bold;
   aspect-ratio: 1;
@@ -117,7 +214,7 @@ body {
 }
 
 .arrow-grid button.blank {
-  background-color: #8e9090;
+  background-color: var(--accent);
   color: white;
   pointer-events: none;
 }
@@ -129,9 +226,10 @@ body {
 }
 
 .selectable-number-grid button {
-  background-color: #eff1f3;
-  color: black;
+  background-color: var(--code-bg);
+  color: var(--text);
   border: none;
+  border-radius: 10px;
   font-size: 28px;
   font-weight: bold;
   aspect-ratio: 1;
@@ -147,9 +245,10 @@ body {
 }
 
 .confidence-row button {
-  background-color: #eff1f3;
-  color: black;
+  background-color: var(--code-bg);
+  color: var(--text);
   border: none;
+  border-radius: 10px;
   font-size: 28px;
   font-weight: bold;
   aspect-ratio: 1;
@@ -159,21 +258,21 @@ body {
 }
 
 .confidence-row button.confidence1 {
-  background-color: #eff1f3;
-  color: #ff0000;
+  background-color: var(--code-bg);
+  color: var(--confidence-1-content);
 }
 
 .confidence-row button.confidence2 {
-  background-color: #eff1f3;
-  color: #119DA4;
+  background-color: var(--code-bg);
+  color: var(--confidence-2-content);
 }
 
 .confidence-row button.confidence3 {
-  background-color: #eff1f3;
-  color: #8200ff;
+  background-color: var(--code-bg);
+  color: var(--confidence-3-content);
 }
 
 .confidence-row button.confidence4 {
-  background-color: #abd29e;
-  color: #ffffff;
+  background-color: var(--confidence-4-bg);
+  color: var(--confidence-4-content);
 }

@@ -121,8 +121,8 @@ function App() {
       confidenceLevels.push(4);
     }
 
-    const newGrid = grid.map((row, rowIndex) =>
-      row.map((tile, colIndex) =>
+    const newGrid = grid.map((row) =>
+      row.map((tile) =>
         confidenceLevels.includes(tile.confidence)
           ? {
               ...tile,
@@ -161,7 +161,7 @@ function App() {
   }
 
   const handleKeyPress = useCallback(
-    (event) => {
+    (event: KeyboardEvent) => {
       if (!showClear && !showHelp) {
         if (event.key === "ArrowUp") {
           event.preventDefault();

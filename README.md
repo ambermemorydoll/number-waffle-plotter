@@ -1,32 +1,32 @@
-# React + TypeScript + Vite
+# Plotter for Number Waffle
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Plotter for Number Waffle is a React Vite-based web companion application for the [Number Waffle](https://wafflegame.net/numberwaffle) puzzle game created by [James Robinson](https://github.com/jamesjessian).
 
-Currently, two official plugins are available:
+# Try it now at https://ambermemorydoll.github.io/number-waffle-plotter/!
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Showcase
 
-## React Compiler
+![Light mode screenshot](https://raw.githubusercontent.com/ambermemorydoll/number-waffle-plotter/refs/heads/main/repo-img/light-mode-screenshot.jpeg) ![Dark mode screenshot](https://raw.githubusercontent.com/ambermemorydoll/number-waffle-plotter/refs/heads/main/repo-img/dark-mode-screenshot.jpeg)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Usage
 
-## Expanding the Oxlint configuration
+The plotter provides a blank grid with a layout matching the Number Waffle game board. Each tile not occupied with a sum can be filled with a potential number and one of four colours indicating the user's confidence in that number being in the correct position.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+It is intended to be used in another tab or on another device while solving Number Waffle, to plan out number positions before committing them in-game. Number Waffle provides the player a star rating based on the number of swaps remaining at the end (up to a maximum of 5), so this app makes it significantly easier to prioritise swaps that result in two numbers reaching their correct positions simultaneously and achieve higher star ratings.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+I have been using an earlier iteration of this tool that I threw together some time ago and have been able to consistently achieve 5 stars almost every day after getting used to it.
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Is this cheating?
+
+_Maybe._
+
+## Features
+
+- **Four confidence ratings:** Colour-code your entered numbers to easily identify which tiles you're certain about.
+- **Arrow navigation:** Use the directional buttons to quickly navigate across the board for efficient row completion. Clicking tiles directly is also possible.
+- **Clear option:** Click the `Clear` button in the top-left for options to clear tiles based on confidence level.
+- **Number Waffle game shortcut:** Click the `Game` button in the top-right to open Number Waffle in a new tab.
+- **Keyboard controls:** Navigate and edit the grid more quickly with a physical keyboard if available. Click the `Help` button in the top-right for a list of controls.
+- **Light mode and dark mode support:** Automatically adjusts to your device's selected theme.
+
+**This project is not affiliated with Waffle or its developer(s) in any capacity.**

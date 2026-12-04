@@ -373,8 +373,6 @@ function App() {
             <br />
 
             <div className="popup-modal-content centered">
-              <br />
-
               <div className="popup-legend-row">
                 <div className="tile-grid example">
                   <button className="confidence1 example">1</button>
@@ -619,6 +617,11 @@ function App() {
           </div>
         </div>
       )}
+      <script
+        data-goatcounter="https://ambermemorydoll.goatcounter.com/count"
+        async
+        src="//gc.zgo.at/count.js"
+      ></script>
     </main>
   );
 }

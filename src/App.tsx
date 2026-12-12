@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { getRemotePuzzleState, type remotePuzzleState } from "./data/import";
+import { getRemotePuzzleState } from "./data/import";
 import "./App.css";
 
 export type numberTile = {

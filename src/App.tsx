@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { getDefaultDailyPuzzleState } from "./data/import";
+import { getRemotePuzzleState } from "./data/import";
 import "./App.css";
 
 type numberTile = {
@@ -70,6 +70,7 @@ function App() {
   const [clearConf2, setClearConf2] = useState(true);
   const [clearConf3, setClearConf3] = useState(true);
   const [clearConf4, setClearConf4] = useState(true);
+  const [clearConf5, setClearConf5] = useState(true);
   const arrowGrid = createArrowGrid();
   const numberList = [0, 1, 2, 3, 4, 5, 6, 7];
   const confidenceList = [1, 2, 3, 4];
@@ -114,15 +115,28 @@ function App() {
   }
 
   async function autofillGrid() {
-    const puzzleState = await getDefaultDailyPuzzleState();
+    const puzzleState = await getRemotePuzzleState();
     if (puzzleState !== null) {
-      const newGrid = grid.map((row, rowIndex) =>
+      const clearedGrid = grid.map((row) =>
+        row.map((tile) =>
+          tile.confidence === 4 || tile.confidence === 5
+            ? {
+                ...tile,
+                value: null,
+                confidence: 0,
+                sumDirection: null,
+              }
+            : tile,
+        ),
+      );
+
+      const newGrid = clearedGrid.map((row, rowIndex) =>
         row.map((tile, colIndex) =>
           puzzleState.prefilledGrid[rowIndex][colIndex] !== 0
             ? {
                 ...tile,
                 value: puzzleState.prefilledGrid[rowIndex][colIndex],
-                confidence: 4,
+                confidence: tile.isSum ? 5 : 4,
                 sumDirection: tile.isSum
                   ? puzzleState.sums[rowIndex][colIndex].direction
                   : null,
@@ -149,6 +163,9 @@ function App() {
     if (clearConf4) {
       confidenceLevels.push(4);
     }
+    if (clearConf5) {
+      confidenceLevels.push(5);
+    }
 
     const newGrid = grid.map((row) =>
       row.map((tile) =>
@@ -157,6 +174,7 @@ function App() {
               ...tile,
               value: null,
               confidence: 0,
+              sumDirection: null,
             }
           : tile,
       ),
@@ -286,7 +304,7 @@ function App() {
           <button onClick={() => setShowClear(true)}>Clear</button>
         </div>
         <div className="topnav-group">
-          <button onClick={() => autofillGrid()}>Autofill (Beta)</button>
+          <button onClick={() => autofillGrid()}>Autofill</button>
           <button
             onClick={() => window.open("https://wafflegame.net/numberwaffle")}
           >
@@ -399,7 +417,7 @@ function App() {
             <div className="popup-modal-content centered">
               <div className="popup-legend-row">
                 <div className="tile-grid example">
-                  <button className="confidence1 example">1</button>
+                  <button className="confidence1 example">7</button>
                 </div>
                 <input
                   className="clear-checkbox"
@@ -413,7 +431,7 @@ function App() {
 
               <div className="popup-legend-row">
                 <div className="tile-grid example">
-                  <button className="confidence2 example">1</button>
+                  <button className="confidence2 example">7</button>
                 </div>
                 <input
                   className="clear-checkbox"
@@ -427,7 +445,7 @@ function App() {
 
               <div className="popup-legend-row">
                 <div className="tile-grid example">
-                  <button className="confidence3 example">1</button>
+                  <button className="confidence3 example">7</button>
                 </div>
                 <input
                   className="clear-checkbox"
@@ -441,13 +459,27 @@ function App() {
 
               <div className="popup-legend-row">
                 <div className="tile-grid example">
-                  <button className="confidence4 example">1</button>
+                  <button className="confidence4 example">7</button>
                 </div>
                 <input
                   className="clear-checkbox"
                   type="checkbox"
                   checked={clearConf4}
                   onChange={(e) => setClearConf4(e.target.checked)}
+                />
+              </div>
+
+              <br />
+
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="sum example">14</button>
+                </div>
+                <input
+                  className="clear-checkbox"
+                  type="checkbox"
+                  checked={clearConf5}
+                  onChange={(e) => setClearConf5(e.target.checked)}
                 />
               </div>
             </div>
@@ -496,6 +528,16 @@ function App() {
               <br />
 
               <p>
+                <i>
+                  <strong>New!</strong> Try the "Autofill" button to fill the
+                  grid based on the default state of today's Number Waffle
+                  puzzle. (Experimental)
+                </i>
+              </p>
+
+              <br />
+
+              <p>
                 Each tile not occupied by a <strong>sum</strong> can hold a
                 potential number and confidence level.
               </p>
@@ -523,35 +565,35 @@ function App() {
               <br />
               <div className="popup-legend-row">
                 <div className="tile-grid example">
-                  <button className="confidence1 example">1</button>
+                  <button className="confidence1 example">7</button>
                 </div>
                 Potential number (low confidence)
               </div>
               <br />
               <div className="popup-legend-row">
                 <div className="tile-grid example">
-                  <button className="confidence2 example">1</button>
+                  <button className="confidence2 example">7</button>
                 </div>
                 Potential number (medium confidence)
               </div>
               <br />
               <div className="popup-legend-row">
                 <div className="tile-grid example">
-                  <button className="confidence3 example">1</button>
+                  <button className="confidence3 example">7</button>
                 </div>
                 Potential number (high confidence)
               </div>
               <br />
               <div className="popup-legend-row">
                 <div className="tile-grid example">
-                  <button className="confidence4 example">1</button>
+                  <button className="confidence4 example">7</button>
                 </div>
                 Number already confirmed in-game
               </div>
               <br />
               <div className="popup-legend-row">
                 <div className="tile-grid example">
-                  <button className="sum example"></button>
+                  <button className="sum example">14</button>
                 </div>
                 Space reserved for a sum in-game
               </div>

@@ -36,10 +36,15 @@ jobs:
         run: |
           mkdir -p public
 
+          curl https://wafflegame.net/number7_0.txt -o public/number7_0.txt
           curl https://wafflegame.net/number7_1.txt -o public/number7_1.txt
+          curl https://wafflegame.net/number7_2.txt -o public/number7_2.txt
 
       - name: Add changes
-        run: git add public/number7_1.txt
+        run: |
+          git add public/number7_0.txt
+          git add public/number7_1.txt
+          git add public/number7_2.txt
 
       - name: Commit changes
         run: |

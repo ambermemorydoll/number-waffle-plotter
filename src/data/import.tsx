@@ -7,7 +7,7 @@ export type remotePuzzleState = {
 
 export async function getDefaultDailyPuzzleState(): Promise<remotePuzzleState | null> {
   try {
-    const response = await fetch(`${import.meta.env.BASE_URL}/number7_1.txt`);
+    const response = await fetch(`${import.meta.env.BASE_URL}number7_1.txt`);
     const decodedText = atob(await response.text()).replace(/\0/g, "");
     console.log(`Decoded puzzle: ${decodedText}`);
     const puzzle = JSON.parse(decodedText);

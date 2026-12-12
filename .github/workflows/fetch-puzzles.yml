@@ -39,7 +39,7 @@ jobs:
           curl https://wafflegame.net/number7_1.txt -o public/number7_1.txt
 
       - name: Add changes
-        run: git add remote-puzzles/number7_1.txt
+        run: git add public/number7_1.txt
 
       - name: Commit changes
         run: |

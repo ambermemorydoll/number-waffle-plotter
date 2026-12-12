@@ -195,6 +195,7 @@ body {
 
 .tile-grid button.sum {
   border-radius: 50%;
+  font-size: 12px;
   background-color: var(--accent);
 }
 

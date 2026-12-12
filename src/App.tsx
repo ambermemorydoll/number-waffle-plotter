@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
+import { getDefaultDailyPuzzleState } from "./data/import";
 import "./App.css";
 
 type numberTile = {
   value: number | null;
   confidence: number;
   isSum: boolean;
+  sumDirection: "UR" | "DR" | "DL" | "LU" | null;
 };
 
 type directionButton = {
@@ -12,6 +14,11 @@ type directionButton = {
   directionY: number;
   label: string | null;
   isBlank: boolean;
+};
+
+export type sumClue = {
+  value: number;
+  direction: "UR" | "DR" | "DL" | "LU";
 };
 
 function createGrid(): numberTile[][] {
@@ -24,6 +31,7 @@ function createGrid(): numberTile[][] {
         value: null,
         confidence: 0,
         isSum: x % 2 === 1 && y % 2 === 1 ? true : false,
+        sumDirection: null,
       });
     }
   }
@@ -103,6 +111,27 @@ function App() {
     );
 
     setGrid(newGrid);
+  }
+
+  async function autofillGrid() {
+    const puzzleState = await getDefaultDailyPuzzleState();
+    if (puzzleState !== null) {
+      const newGrid = grid.map((row, rowIndex) =>
+        row.map((tile, colIndex) =>
+          puzzleState.prefilledGrid[rowIndex][colIndex] !== 0
+            ? {
+                ...tile,
+                value: puzzleState.prefilledGrid[rowIndex][colIndex],
+                confidence: 4,
+                sumDirection: tile.isSum
+                  ? puzzleState.sums[rowIndex][colIndex].direction
+                  : null,
+              }
+            : tile,
+        ),
+      );
+      setGrid(newGrid);
+    }
   }
 
   function clearTiles() {
@@ -257,19 +286,11 @@ function App() {
           <button onClick={() => setShowClear(true)}>Clear</button>
         </div>
         <div className="topnav-group">
+          <button onClick={() => autofillGrid()}>Autofill (Beta)</button>
           <button
             onClick={() => window.open("https://wafflegame.net/numberwaffle")}
           >
             Game
-          </button>
-          <button
-            onClick={() =>
-              window.open(
-                "https://github.com/ambermemorydoll/number-waffle-plotter",
-              )
-            }
-          >
-            GitHub
           </button>
           <button onClick={() => setShowHelp(true)}>Help</button>
         </div>
@@ -286,7 +307,10 @@ function App() {
                     setSelectedTileX(rowIndex);
                     setSelectedTileY(colIndex);
                   }}
-                ></button>
+                >
+                  {tile.value}
+                  <sup>{tile.sumDirection}</sup>
+                </button>
               ) : (
                 <button
                   className={`confidence${tile.confidence} ${selectedTileX === rowIndex && selectedTileY === colIndex ? "selected" : ""}`}
@@ -604,6 +628,20 @@ function App() {
                 <strong>
                   This project is not affiliated with Waffle or its developer(s)
                   in any capacity.
+                </strong>
+              </p>
+
+              <br />
+
+              <p>
+                <strong>
+                  <a
+                    href="https://github.com/ambermemorydoll/number-waffle-plotter"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub Repo
+                  </a>
                 </strong>
               </p>
             </div>

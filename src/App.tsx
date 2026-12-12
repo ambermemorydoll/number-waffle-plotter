@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
-import { getRemotePuzzleState } from "./data/import";
+import { getRemotePuzzleState, type remotePuzzleState } from "./data/import";
 import "./App.css";
 
-type numberTile = {
+export type numberTile = {
   value: number | null;
   confidence: number;
   isSum: boolean;
@@ -64,8 +64,13 @@ function App() {
   const [selectedTileX, setSelectedTileX] = useState(0);
   const [selectedTileY, setSelectedTileY] = useState(0);
   const [lastUsedConfidence, setLastUsedConfidence] = useState(4);
+  const [showAutofill, setShowAutofill] = useState(false);
   const [showClear, setShowClear] = useState(false);
   const [showHelp, setShowHelp] = useState(true);
+  const [autofillError, setAutofillError] = useState<string | null>(null);
+  const [fillConf1, setFillConf1] = useState(false);
+  const [fillConf4, setFillConf4] = useState(true);
+  const [fillConf5, setFillConf5] = useState(true);
   const [clearConf1, setClearConf1] = useState(true);
   const [clearConf2, setClearConf2] = useState(true);
   const [clearConf3, setClearConf3] = useState(true);
@@ -81,8 +86,6 @@ function App() {
     x: number,
     y: number,
   ) {
-    console.log(`${newValue} ${newConfidence} ${x} ${y}`);
-
     if (newConfidence !== null) {
       setLastUsedConfidence(newConfidence);
     }
@@ -115,11 +118,24 @@ function App() {
   }
 
   async function autofillGrid() {
+    let confidenceLevels: number[] = [];
+
+    if (fillConf1) {
+      confidenceLevels.push(1);
+    }
+    if (fillConf4) {
+      confidenceLevels.push(4);
+    }
+    if (fillConf5) {
+      confidenceLevels.push(5);
+    }
+
     const puzzleState = await getRemotePuzzleState();
     if (puzzleState !== null) {
+      // Clear applicable tiles before attempting to autofill.
       const clearedGrid = grid.map((row) =>
         row.map((tile) =>
-          tile.confidence === 4 || tile.confidence === 5
+          confidenceLevels.includes(tile.confidence)
             ? {
                 ...tile,
                 value: null,
@@ -132,19 +148,31 @@ function App() {
 
       const newGrid = clearedGrid.map((row, rowIndex) =>
         row.map((tile, colIndex) =>
-          puzzleState.prefilledGrid[rowIndex][colIndex] !== 0
+          confidenceLevels.includes(
+            puzzleState.grid[rowIndex][colIndex].confidence,
+          )
             ? {
                 ...tile,
-                value: puzzleState.prefilledGrid[rowIndex][colIndex],
-                confidence: tile.isSum ? 5 : 4,
-                sumDirection: tile.isSum
-                  ? puzzleState.sums[rowIndex][colIndex].direction
-                  : null,
+                value: puzzleState.grid[rowIndex][colIndex].value,
+                confidence: puzzleState.grid[rowIndex][colIndex].confidence,
+                sumDirection: puzzleState.grid[rowIndex][colIndex].sumDirection,
               }
             : tile,
         ),
       );
+
       setGrid(newGrid);
+
+      if (puzzleState.warning) {
+        setAutofillError(puzzleState.warning);
+      } else {
+        setShowAutofill(false);
+        setAutofillError(null);
+      }
+    } else {
+      setAutofillError(
+        "Failed to fetch puzzle. Please check your internet connection and try again.",
+      );
     }
   }
 
@@ -229,19 +257,14 @@ function App() {
 
         if (canSelectNumber()) {
           if (event.key === "Backspace" || event.key === "Delete") {
-            updateTile(
-              0,
-              canSelectConfidence() ? null : lastUsedConfidence,
-              selectedTileX,
-              selectedTileY,
-            );
+            updateTile(0, lastUsedConfidence, selectedTileX, selectedTileY);
           }
 
           const validNumberRegexp = new RegExp("^[0-7]$");
           if (validNumberRegexp.test(event.key)) {
             updateTile(
               Number(event.key),
-              canSelectConfidence() ? null : lastUsedConfidence,
+              lastUsedConfidence,
               selectedTileX,
               selectedTileY,
             );
@@ -264,16 +287,26 @@ function App() {
         }
       }
 
-      if (event.key.toLowerCase() === "o") {
+      if (event.key.toLowerCase() === "i") {
         setShowHelp(false);
-        setShowClear(true);
+        setShowClear(false);
+        setShowAutofill(!showAutofill);
+        setAutofillError(null);
+      }
+      if (event.key.toLowerCase() === "o") {
+        setShowAutofill(false);
+        setShowHelp(false);
+        setShowClear(!showClear);
       }
       if (event.key.toLowerCase() === "p") {
+        setShowAutofill(false);
         setShowClear(false);
-        setShowHelp(true);
+        setShowHelp(!showHelp);
       }
 
       if (event.key === "Escape") {
+        setShowAutofill(false);
+        setAutofillError(null);
         setShowClear(false);
         setShowHelp(false);
       }
@@ -304,7 +337,7 @@ function App() {
           <button onClick={() => setShowClear(true)}>Clear</button>
         </div>
         <div className="topnav-group">
-          <button onClick={() => autofillGrid()}>Autofill</button>
+          <button onClick={() => setShowAutofill(true)}>Autofill</button>
           <button
             onClick={() => window.open("https://wafflegame.net/numberwaffle")}
           >
@@ -376,7 +409,7 @@ function App() {
                   onClick={() =>
                     updateTile(
                       number,
-                      canSelectConfidence() ? null : lastUsedConfidence,
+                      lastUsedConfidence,
                       selectedTileX,
                       selectedTileY,
                     )
@@ -405,6 +438,85 @@ function App() {
           </div>
         </div>
       </section>
+      {showAutofill && (
+        <div className="popup-overlay">
+          <div className="popup-modal">
+            <p>
+              <strong>Autofill grid?</strong>
+            </p>
+
+            <br />
+
+            <div className="popup-modal-content centered">
+              {autofillError && (
+                <div>
+                  <p className="autofill-error-notice">{autofillError}</p>{" "}
+                  <br />
+                </div>
+              )}
+
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence1 example">7</button>
+                </div>
+                <input
+                  className="clear-checkbox"
+                  type="checkbox"
+                  checked={fillConf1}
+                  onChange={(e) => setFillConf1(e.target.checked)}
+                />
+              </div>
+
+              <br />
+
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence4 example">7</button>
+                </div>
+                <input
+                  className="clear-checkbox"
+                  type="checkbox"
+                  checked={fillConf4}
+                  onChange={(e) => setFillConf4(e.target.checked)}
+                />
+              </div>
+
+              <br />
+
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="sum example">14</button>
+                </div>
+                <input
+                  className="clear-checkbox"
+                  type="checkbox"
+                  checked={fillConf5}
+                  onChange={(e) => setFillConf5(e.target.checked)}
+                />
+              </div>
+            </div>
+
+            <br />
+            <div>
+              <button type="button" onClick={() => autofillGrid()}>
+                <strong>{autofillError ? "Retry" : "Confirm"}</strong>
+              </button>
+            </div>
+            <br />
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAutofill(false);
+                  setAutofillError(null);
+                }}
+              >
+                <strong>{autofillError ? "Close" : "Cancel"}</strong>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {showClear && (
         <div className="popup-overlay">
           <div className="popup-modal">
@@ -640,6 +752,13 @@ function App() {
                   <button className="confidence2 example">R</button>
                 </div>
                 Select confidence
+              </div>
+              <br />
+              <div className="popup-legend-row">
+                <div className="tile-grid example">
+                  <button className="confidence2 example">I</button>
+                </div>
+                Open autofill menu
               </div>
               <br />
               <div className="popup-legend-row">

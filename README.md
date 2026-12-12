@@ -24,6 +24,7 @@ _Maybe._
 
 - **Four confidence ratings:** Colour-code your entered numbers to easily identify which tiles you're certain about.
 - **Arrow navigation:** Use the directional buttons to quickly navigate across the board for efficient row completion. Clicking tiles directly is also possible.
+- **Autofill function:** Click the `Autofill` button to retrieve the default state of today's Number Waffle puzzle. _(Experimental, powered by GitHub Actions)_
 - **Clear option:** Click the `Clear` button in the top-left for options to clear tiles based on confidence level.
 - **Number Waffle game shortcut:** Click the `Game` button in the top-right to open Number Waffle in a new tab.
 - **Keyboard controls:** Navigate and edit the grid more quickly with a physical keyboard if available. Click the `Help` button in the top-right for a list of controls.

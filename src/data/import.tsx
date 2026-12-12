@@ -1,4 +1,4 @@
-import { type sumClue } from "../App";
+import { type numberTile, type sumClue } from "../App";
 
 const FALLBACK_PUZZLE_FILENAME = "number7_1.txt";
 
@@ -9,8 +9,8 @@ const REMOTE_PUZZLE_FILENAMES = new Set([
 ]);
 
 export type remotePuzzleState = {
-  prefilledGrid: number[][];
-  sums: sumClue[][];
+  grid: numberTile[][];
+  warning: string | null;
 };
 
 export async function getRemotePuzzleState(): Promise<remotePuzzleState | null> {
@@ -20,24 +20,25 @@ export async function getRemotePuzzleState(): Promise<remotePuzzleState | null> 
     // be checked to find the most applicable one for the user - as a side effect,
     // this also reduces the impact of stale cached resources in the user's browser.
     let bestCandidatePuzzle: any = null;
+    let fallbackUsed = true;
     for (const filename of REMOTE_PUZZLE_FILENAMES) {
       const response = await fetch(`${import.meta.env.BASE_URL}${filename}`);
-      const decodedText = atob(await response.text()).replace(/\0/g, "");
-      const puzzle = JSON.parse(decodedText);
+      const puzzle = JSON.parse(atob(await response.text()).replace(/\0/g, ""));
       const todayDate = new Date();
       const puzzleDate = new Date(puzzle.date);
+
       if (
         puzzleDate.getMonth() === todayDate.getMonth() &&
         puzzleDate.getDate() === todayDate.getDate()
       ) {
         console.log(`Picked puzzle ${filename}`);
         bestCandidatePuzzle = puzzle;
+        fallbackUsed = false;
         break;
       }
 
       // Store number7_1.txt's contents as a fallback in case a valid puzzle
       // isn't found, as it usually corresponds to the current day in UTC.
-      // TODO: communicate to the user in the event that the fallback is used
       if (
         bestCandidatePuzzle === null &&
         filename == FALLBACK_PUZZLE_FILENAME
@@ -52,10 +53,11 @@ export async function getRemotePuzzleState(): Promise<remotePuzzleState | null> 
       bestCandidatePuzzle.solution,
       sums,
     );
-    const puzzleMatched = makeMatchGrid(puzzleDefault, puzzleSolution);
-    const puzzleState: remotePuzzleState = {
-      prefilledGrid: puzzleMatched,
-      sums: sums,
+    const puzzleState = {
+      grid: makeCompleteGrid(puzzleDefault, puzzleSolution, sums),
+      warning: fallbackUsed
+        ? "Unable to find expected puzzle for the current date. The grid has been filled, but if it appears incorrect, please refresh the page and try again."
+        : null,
     };
     return puzzleState;
   } catch (error) {
@@ -83,25 +85,6 @@ function puzzleStringToGrid(
   return grid;
 }
 
-// Find all the tiles that are identical between the default puzzle grid ("puzzle") and the solution grid
-// ("solution") as these will be the ones marked green by default.
-function makeMatchGrid(
-  defaultGrid: number[][],
-  solutionGrid: number[][],
-): number[][] {
-  let grid: number[][] = [];
-  for (let x = 0; x < 7; ++x) {
-    grid.push([]);
-    for (let y = 0; y < 7; ++y) {
-      grid[x].push(
-        defaultGrid[x][y] === solutionGrid[x][y] ? defaultGrid[x][y] : 0,
-      );
-    }
-  }
-
-  return grid;
-}
-
 // Flip sum array ("clues") X/Y values to match plotter orientation, and assign them to 2D array.
 function sumsToGrid(sums: any[]): sumClue[][] {
   let grid: sumClue[][] = [];
@@ -120,7 +103,36 @@ function sumsToGrid(sums: any[]): sumClue[][] {
     };
   }
 
-  console.log(grid);
+  return grid;
+}
+
+function makeCompleteGrid(
+  defaultGrid: number[][],
+  solutionGrid: number[][],
+  sums: sumClue[][],
+): numberTile[][] {
+  let grid: numberTile[][] = [];
+
+  for (let x = 0; x < 7; ++x) {
+    grid.push([]);
+    for (let y = 0; y < 7; ++y) {
+      grid[x].push(
+        sums[x][y].value !== 0
+          ? {
+              value: sums[x][y].value,
+              confidence: 5,
+              isSum: true,
+              sumDirection: sums[x][y].direction,
+            }
+          : {
+              value: defaultGrid[x][y],
+              confidence: defaultGrid[x][y] === solutionGrid[x][y] ? 4 : 1,
+              isSum: false,
+              sumDirection: null,
+            },
+      );
+    }
+  }
 
   return grid;
 }

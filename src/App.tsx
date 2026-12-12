@@ -163,6 +163,12 @@ function App() {
 
       setGrid(newGrid);
 
+      // Prefer the default confidence to *not* be green if
+      // the greens have already been filled automatically
+      if (lastUsedConfidence === 4) {
+        setLastUsedConfidence(2);
+      }
+
       if (puzzleState.warning) {
         setAutofillError(puzzleState.warning);
       } else {

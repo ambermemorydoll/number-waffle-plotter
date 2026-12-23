@@ -68,6 +68,7 @@ function App() {
   const [showClear, setShowClear] = useState(false);
   const [showHelp, setShowHelp] = useState(true);
   const [autofillError, setAutofillError] = useState<string | null>(null);
+  const [autofillFetching, setAutofillFetching] = useState(false);
   const [fillConf1, setFillConf1] = useState(false);
   const [fillConf4, setFillConf4] = useState(true);
   const [fillConf5, setFillConf5] = useState(true);
@@ -118,6 +119,8 @@ function App() {
   }
 
   async function autofillGrid() {
+    setAutofillFetching(true);
+
     let confidenceLevels: number[] = [];
 
     if (fillConf1) {
@@ -131,6 +134,7 @@ function App() {
     }
 
     const puzzleState = await getRemotePuzzleState();
+    setAutofillFetching(false);
     if (puzzleState !== null) {
       // Clear applicable tiles before attempting to autofill.
       const clearedGrid = grid.map((row) =>
@@ -504,8 +508,18 @@ function App() {
 
             <br />
             <div>
-              <button type="button" onClick={() => autofillGrid()}>
-                <strong>{autofillError ? "Retry" : "Confirm"}</strong>
+              <button
+                type="button"
+                className={`${autofillFetching ? "greyed" : ""}`}
+                onClick={() => autofillGrid()}
+              >
+                <strong>
+                  {autofillFetching
+                    ? "Fetching..."
+                    : autofillError
+                      ? "Retry"
+                      : "Confirm"}
+                </strong>
               </button>
             </div>
             <br />

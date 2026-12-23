@@ -194,9 +194,38 @@ body {
 }
 
 .tile-grid button.sum {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 6px;
+  font-size: 20px;
+  transform: rotate(45deg);
   border-radius: 50%;
-  font-size: 12px;
   background-color: var(--accent);
+}
+
+.tile-grid button.sum.example {
+  margin: 0px;
+}
+
+.tile-grid button.sum > span {
+  transform: rotate(-45deg);
+}
+
+.tile-grid button.sum.ru {
+  border-radius: 10% 10% 50% 50%;
+}
+
+.tile-grid button.sum.dr {
+  border-radius: 50% 10% 10% 50%;
+}
+
+.tile-grid button.sum.dl {
+  border-radius: 50% 50% 10% 10%;
+}
+
+.tile-grid button.sum.lu {
+  border-radius: 10% 50% 50% 10%;
 }
 
 .controls {

@@ -6,7 +6,7 @@ export type numberTile = {
   value: number | null;
   confidence: number;
   isSum: boolean;
-  sumDirection: "UR" | "DR" | "DL" | "LU" | null;
+  sumDirection: "RU" | "DR" | "DL" | "LU" | null;
 };
 
 type directionButton = {
@@ -18,7 +18,7 @@ type directionButton = {
 
 export type sumClue = {
   value: number;
-  direction: "UR" | "DR" | "DL" | "LU";
+  direction: "RU" | "DR" | "DL" | "LU";
 };
 
 function createGrid(): numberTile[][] {
@@ -362,15 +362,14 @@ function App() {
             row.map((tile, colIndex) =>
               tile.isSum ? (
                 <button
-                  className={`sum ${selectedTileX === rowIndex && selectedTileY === colIndex ? "selected" : ""}`}
+                  className={`sum ${selectedTileX === rowIndex && selectedTileY === colIndex ? "selected" : ""} ${tile.sumDirection?.toLowerCase()}`}
                   key={`${rowIndex}-${colIndex}`}
                   onClick={() => {
                     setSelectedTileX(rowIndex);
                     setSelectedTileY(colIndex);
                   }}
                 >
-                  {tile.value}
-                  <sup>{tile.sumDirection}</sup>
+                  <span>{tile.value}</span>
                 </button>
               ) : (
                 <button
@@ -495,7 +494,9 @@ function App() {
 
               <div className="popup-legend-row">
                 <div className="tile-grid example">
-                  <button className="sum example">14</button>
+                  <button className="sum example ru">
+                    <span>14</span>
+                  </button>
                 </div>
                 <input
                   className="clear-checkbox"
@@ -605,7 +606,9 @@ function App() {
 
               <div className="popup-legend-row">
                 <div className="tile-grid example">
-                  <button className="sum example">14</button>
+                  <button className="sum example ru">
+                    <span>14</span>
+                  </button>
                 </div>
                 <input
                   className="clear-checkbox"
@@ -725,7 +728,9 @@ function App() {
               <br />
               <div className="popup-legend-row">
                 <div className="tile-grid example">
-                  <button className="sum example">14</button>
+                  <button className="sum example ru">
+                    <span>14</span>
+                  </button>
                 </div>
                 Space reserved for a sum in-game
               </div>

@@ -92,7 +92,7 @@ function sumsToGrid(sums: any[]): sumClue[][] {
   for (let x = 0; x < 7; ++x) {
     grid.push([]);
     for (let y = 0; y < 7; ++y) {
-      grid[x].push({ value: 0, direction: "UR" });
+      grid[x].push({ value: 0, direction: "RU" });
     }
   }
 
